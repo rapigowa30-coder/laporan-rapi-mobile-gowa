@@ -126,6 +126,20 @@ function tambahNomorKeFoto(file, nomor){
       var x = size * 0.35, y = size * 0.3;
       ctx.strokeText(String(nomor), x, y);
       ctx.fillText(String(nomor), x, y);
+      var tglVal = document.getElementById('tanggal').value || '';
+      var jamVal = document.getElementById('jam').value || '';
+      if(tglVal || jamVal){
+        var tglTampil = tglVal ? tglVal.split('-').reverse().join('/') : '';
+        var teksJam = (tglTampil ? tglTampil + ' | ' : '') + jamVal + ' WITA';
+        var fs = Math.floor(canvas.width * 0.038);
+        ctx.font = 'bold ' + fs + 'px Arial';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var barH = fs * 2;
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(teksJam, canvas.width/2, canvas.height - barH/2);
+      }
       canvas.toBlob(function(blob){
         resolve(new File([blob], file.name || ('foto'+nomor+'.jpg'), {type:'image/jpeg'}));
       }, 'image/jpeg', 0.92);
