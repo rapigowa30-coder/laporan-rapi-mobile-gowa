@@ -9,7 +9,10 @@
 body{font-family:Arial,sans-serif;background:#0b2a5b;color:#fff;margin:0;padding:10px}
 .box{max-width:480px;margin:auto;background:#123f7a;padding:14px;border-radius:10px}
 h2{font-size:19px;text-align:center;margin:6px} h3{font-size:14px;text-align:center;margin:4px}
-.jam{text-align:center;background:#ffc107;color:#000;padding:7px;border-radius:7px;font-weight:bold;font-size:13px;margin:8px 0;white-space:nowrap;overflow:hidden}
+.kuning-satu{background:#FFD700;border-radius:8px;overflow:hidden;margin:8px 0;padding:8px 0;white-space:nowrap}
+.jalan{display:flex;width:max-content;color:#000;font-weight:bold;font-size:14px;white-space:nowrap;animation:jalan 40s linear infinite;will-change:transform}
+.jalan .blok-teks{padding-right:40px}
+@keyframes jalan{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 label{display:block;margin-top:10px;font-weight:bold;font-size:14px}
 input,select,textarea{width:100%;padding:11px;margin-top:4px;border-radius:8px;border:none;font-size:15px}
 #posko{font-weight:700;color:#000}
@@ -20,13 +23,17 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 .hasil{background:#fff;color:#000;padding:14px 16px;border-radius:8px;margin-top:14px;font-size:15px;line-height:1.5}
 .hasil p{text-align:left;margin:6px 0}
 .foto{display:flex;gap:6px;margin-top:6px;clear:both}
-.foto .item{flex:1;text-align:center;min-width:0}
-.foto .item img{width:100%;height:120px;object-fit:contain;border:1px solid #999;border-radius:5px;background:#f2f2f2}
+.foto .item{flex:1;text-align:center;min-width:0;position:relative}
+.foto .item img{width:100%;height:120px;object-fit:cover;border:1px solid #999;border-radius:5px;background:#000}
 .foto .item span{font-size:12px;display:block;margin-top:4px;font-weight:bold}
+.foto .nomor{position:absolute!important;top:5px;left:5px;background:transparent;color:#000;font-weight:bold;width:28px!important;height:28px;display:flex!important;align-items:center;justify-content:center;font-size:28px!important;border:none;margin-top:0!important;z-index:2;-webkit-text-stroke:1px #fff;text-shadow:1px 1px 2px #fff}
 .kop-judul{text-align:center}
 .freq-wrap{display:flex;align-items:center;gap:6px;margin-top:4px}
 .freq-wrap input{flex:1;text-align:center;font-weight:bold}
-.preview img{width:32%;margin:2px;border-radius:5px}
+.preview{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preview .wrap{position:relative;width:32%}
+.preview .wrap img{width:100%;height:90px;object-fit:cover;border-radius:5px}
+.preview .nomor{position:absolute;top:5px;left:5px;background:transparent;color:#000;font-weight:bold;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:28px;border:none;-webkit-text-stroke:1px #fff;text-shadow:1px 1px 2px #fff}
 .blok-poin{background:#0f3a6e;padding:10px;border-radius:8px;margin-top:10px}
 .blok-foto{background:#0f3a6e;padding:10px;border-radius:8px;margin-top:12px;border-top:3px solid #ffc107}
 .blok-foto .judul{font-weight:bold;text-align:center;margin-bottom:6px}
@@ -36,7 +43,10 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 <body>
 <div class="box" id="mainBox">
 <h3>Web Resmi RAPI Wil 02 Gowa</h3><h2>LAPORAN SITUASI POSKO MOBILE BANKOM NATARU</h2>
-<div class="jam no-print" id="jam_live">Memuat jam...</div>
+<div class="kuning-satu"><div class="jalan" id="jalan_wrap">
+<span class="blok-teks">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat •</span>
+<span class="blok-teks">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat •</span>
+</div></div>
 <div class="no-print">
 <label>Tanggal :</label><input type="date" id="tanggal">
 <label>Jam Laporan (Otomatis) :</label><input type="text" id="jam" readonly style="background:#e8e8e8;font-weight:bold">
@@ -74,14 +84,14 @@ function getFreq(){var a=document.getElementById('freq1').value.trim();var b=doc
 function simpanOtomatis(){try{var d={};["tanggal","posko","lalin","cuaca","kejadian_pilih","kejadian","bantuan_pilih","bantuan","kondisi","kendala","ket1","ket2","ket3","freq1","freq2"].forEach(function(id){var el=document.getElementById(id);if(el)d[id]=el.value;});d['freq']=getFreq();localStorage.setItem('rapi_laporan_mobile',JSON.stringify(d));}catch(e){}}
 function muatOtomatis(){try{var raw=localStorage.getItem('rapi_laporan_mobile');if(!raw)return;var data=JSON.parse(raw);Object.keys(data).forEach(function(id){var el=document.getElementById(id);if(el)el.value=data[id];});cekKejadian();cekBantuan();cekKendala();}catch(e){}}
 document.addEventListener('input',simpanOtomatis);document.addEventListener('change',simpanOtomatis);muatOtomatis();
-function updateJam(){var now=new Date();var tgl=now.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'});var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.getElementById('jam_live').innerText='🕒 '+tgl+' | '+jam+' WITA';document.getElementById('jam').value=jam;if(!document.getElementById('tanggal').value){document.getElementById('tanggal').value=now.toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});}}
+function updateJam(){var now=new Date();var tgl=now.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'});var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.querySelectorAll('.jam_txt').forEach(function(el){el.innerText=jam;});document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tgl;});document.getElementById('jam').value=jam;if(!document.getElementById('tanggal').value){document.getElementById('tanggal').value=now.toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});}}
 updateJam();setInterval(updateJam,1000);
-function previewFoto(){var ids=["foto1","foto2","foto3"];var out=document.getElementById('preview');out.innerHTML='';ids.forEach(function(id,idx){var inp=document.getElementById(id);var f=inp.files[0];fotoFiles[idx]=f||null;if(f){var r=new FileReader();r.onload=function(e){fotoData[idx]=e.target.result;var img=document.createElement('img');img.src=e.target.result;out.appendChild(img);};r.readAsDataURL(f);}});}
+function previewFoto(){var ids=["foto1","foto2","foto3"];var out=document.getElementById('preview');out.innerHTML='';ids.forEach(function(id,idx){var inp=document.getElementById(id);var f=inp.files[0];fotoFiles[idx]=f||null;if(f){var r=new FileReader();r.onload=function(e){fotoData[idx]=e.target.result;var wrap=document.createElement('div');wrap.className='wrap';var img=document.createElement('img');img.src=e.target.result;var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);wrap.appendChild(img);wrap.appendChild(no);out.appendChild(wrap);};r.readAsDataURL(f);}});}
 function cekKejadian(){document.getElementById('box_kejadian').style.display=document.getElementById('kejadian_pilih').value=='Ada'?'block':'none';}
 function cekBantuan(){document.getElementById('box_bantuan').style.display=document.getElementById('bantuan_pilih').value=='Ada'?'block':'none';}
 function cekKendala(){document.getElementById('box_kendala').style.display=document.getElementById('kondisi').value=='Ada Kendala'?'block':'none';}
 function cekWajib(){if(!getFreq()){alert('Isi dulu Frekuensi Kerja!');return false;}if(!document.getElementById('posko').value.trim()){alert('Isi dulu Nama Penanggung Jawab Informasi!');return false;}return true;}
-function tampil(){if(!cekWajib())return;simpanOtomatis();updateJam();document.getElementById('hasil').style.display='block';document.getElementById('btnWA').style.display='block';document.getElementById('o_tanggal').innerText=document.getElementById('tanggal').value;document.getElementById('o_jam').innerText=document.getElementById('jam').value;document.getElementById('o_posko').innerText=document.getElementById('posko').value;document.getElementById('o_freq').innerText=getFreq();document.getElementById('o_lalin').innerText=document.getElementById('lalin').value;document.getElementById('o_cuaca').innerText=document.getElementById('cuaca').value;var k=document.getElementById('kejadian_pilih').value;document.getElementById('o_kejadian').innerText=k=='Nihil'?'Nihil':'Ada - '+document.getElementById('kejadian').value;var b=document.getElementById('bantuan_pilih').value;document.getElementById('o_bantuan').innerText=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;var c=document.getElementById('kondisi').value;document.getElementById('o_kondisi').innerText=c;document.getElementById('o_kendala').innerText=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';var out=document.getElementById('o_foto');out.innerHTML='';var kets=[document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];fotoData.forEach(function(src,idx){if(src){var div=document.createElement('div');div.className='item';var im=document.createElement('img');im.src=src;div.appendChild(im);var sp=document.createElement('span');sp.innerText=kets[idx]||('Foto '+(idx+1));div.appendChild(sp);out.appendChild(div);}});window.scrollTo(0,document.body.scrollHeight);}
+function tampil(){if(!cekWajib())return;simpanOtomatis();updateJam();document.getElementById('hasil').style.display='block';document.getElementById('btnWA').style.display='block';document.getElementById('o_tanggal').innerText=document.getElementById('tanggal').value;document.getElementById('o_jam').innerText=document.getElementById('jam').value;document.getElementById('o_posko').innerText=document.getElementById('posko').value;document.getElementById('o_freq').innerText=getFreq();document.getElementById('o_lalin').innerText=document.getElementById('lalin').value;document.getElementById('o_cuaca').innerText=document.getElementById('cuaca').value;var k=document.getElementById('kejadian_pilih').value;document.getElementById('o_kejadian').innerText=k=='Nihil'?'Nihil':'Ada - '+document.getElementById('kejadian').value;var b=document.getElementById('bantuan_pilih').value;document.getElementById('o_bantuan').innerText=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;var c=document.getElementById('kondisi').value;document.getElementById('o_kondisi').innerText=c;document.getElementById('o_kendala').innerText=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';var out=document.getElementById('o_foto');out.innerHTML='';var kets=[document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];fotoData.forEach(function(src,idx){if(src){var div=document.createElement('div');div.className='item';var im=document.createElement('img');im.src=src;div.appendChild(im);var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);div.appendChild(no);var sp=document.createElement('span');sp.innerText=kets[idx]||('Foto '+(idx+1));div.appendChild(sp);out.appendChild(div);}});window.scrollTo(0,document.body.scrollHeight);}
 function buatTeks(){
 var tgl=document.getElementById('tanggal').value;
 var jam=document.getElementById('jam').value;
