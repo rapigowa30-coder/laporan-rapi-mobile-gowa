@@ -40,6 +40,7 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 .blok-foto{background:#0f5a28;padding:10px;border-radius:8px;margin-top:12px;border-top:3px solid #ffc107}
 .blok-foto .judul{font-weight:bold;text-align:center;margin-bottom:6px}
 .btn-wa{background:#25D366!important;color:#fff!important}
+.tgl-info{font-size:12px;opacity:0.9;margin-top:2px}
 </style>
 </head>
 <body>
@@ -50,7 +51,8 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 <span class="blok-teks">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat •</span>
 </div></div>
 <div class="no-print">
-<label>Tanggal :</label><input type="date" id="tanggal">
+<label>Tanggal (Otomatis) :</label><input type="text" id="tanggal" readonly style="background:#e8e8e8;font-weight:bold">
+<div class="tgl-info" id="tgl_info"></div>
 <label>Jam Laporan (Otomatis) :</label><input type="text" id="jam" readonly style="background:#e8e8e8;font-weight:bold">
 <label>Nama Penanggung Jawab Informasi *</label><input type="text" id="posko" placeholder="Contoh: Arman JZ24CHB">
 <label>Frekuensi Kerja *</label><div class="freq-wrap"><input type="text" id="freq1" placeholder="143" maxlength="3" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span>.</span><input type="text" id="freq2" placeholder="250" maxlength="3" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span>MHz</span></div>
@@ -82,14 +84,18 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 <script>
 var fotoData=["","",""];
 var fotoFiles=[null,null,null];
+var BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var BULAN_SINGKAT=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 function getFreq(){var a=document.getElementById('freq1').value.trim();var b=document.getElementById('freq2').value.trim();if(!a&&!b)return"";if(a&&b)return a+"."+b+" MHz";if(a)return a+" MHz";return b+" MHz";}
-function getJamTglFoto(){var t=document.getElementById('tanggal').value||'';var j=document.getElementById('jam').value||'';var tt=t?t.split('-').reverse().join('/') : '';return (tt?tt+' | ':'')+j+' WITA';}
+function formatTglPanjang(d){return d.getDate()+' '+BULAN[d.getMonth()]+' '+d.getFullYear();}
+function formatTglSingkat(d){return d.getDate()+' '+BULAN_SINGKAT[d.getMonth()]+' '+d.getFullYear();}
+function getJamTglFoto(){var j=document.getElementById('jam').value||'';var now=new Date();return formatTglSingkat(now)+' | '+j+' WITA';}
 function getKets(){return [document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];}
 function updateKetFoto(){var kets=getKets();document.querySelectorAll('#preview .wrap').forEach(function(w,i){var jm=w.querySelector('.jam-foto');if(jm){var ket=kets[i]||'';jm.innerHTML=(ket?ket+'<br>':'')+getJamTglFoto();}});}
 function simpanOtomatis(){try{var d={};["tanggal","posko","lalin","cuaca","kejadian_pilih","kejadian","bantuan_pilih","bantuan","kondisi","kendala","ket1","ket2","ket3","freq1","freq2"].forEach(function(id){var el=document.getElementById(id);if(el)d[id]=el.value;});d['freq']=getFreq();localStorage.setItem('rapi_laporan_mobile',JSON.stringify(d));}catch(e){}}
-function muatOtomatis(){try{var raw=localStorage.getItem('rapi_laporan_mobile');if(!raw)return;var data=JSON.parse(raw);Object.keys(data).forEach(function(id){var el=document.getElementById(id);if(el)el.value=data[id];});cekKejadian();cekBantuan();cekKendala();}catch(e){}}
+function muatOtomatis(){try{var raw=localStorage.getItem('rapi_laporan_mobile');if(!raw)return;var data=JSON.parse(raw);Object.keys(data).forEach(function(id){if(id=='tanggal')return;var el=document.getElementById(id);if(el)el.value=data[id];});cekKejadian();cekBantuan();cekKendala();}catch(e){}}
 document.addEventListener('input',simpanOtomatis);document.addEventListener('change',simpanOtomatis);muatOtomatis();
-function updateJam(){var now=new Date();var tgl=now.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'});var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.querySelectorAll('.jam_txt').forEach(function(el){el.innerText=jam;});document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tgl;});document.getElementById('jam').value=jam;if(!document.getElementById('tanggal').value){document.getElementById('tanggal').value=now.toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});} updateKetFoto();}
+function updateJam(){var now=new Date();var tglPanjang=formatTglPanjang(now);var tglSingkat=formatTglSingkat(now);var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.querySelectorAll('.jam_txt').forEach(function(el){el.innerText=jam;});document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tglSingkat;});document.getElementById('jam').value=jam;document.getElementById('tanggal').value=tglPanjang;document.getElementById('tgl_info').innerText='Hari ini: '+tglPanjang+' - tidak perlu diubah, otomatis.';updateKetFoto();}
 updateJam();setInterval(updateJam,1000);
 function previewFoto(){var ids=["foto1","foto2","foto3"];var out=document.getElementById('preview');out.innerHTML='';ids.forEach(function(id,idx){var inp=document.getElementById(id);var f=inp.files[0];fotoFiles[idx]=f||null;if(f){var r=new FileReader();r.onload=function(e){fotoData[idx]=e.target.result;var wrap=document.createElement('div');wrap.className='wrap';var img=document.createElement('img');img.src=e.target.result;var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);var jm=document.createElement('div');jm.className='jam-foto';var ket=getKets()[idx]||'';jm.innerHTML=(ket?ket+'<br>':'')+getJamTglFoto();wrap.appendChild(img);wrap.appendChild(no);wrap.appendChild(jm);out.appendChild(wrap);};r.readAsDataURL(f);}});}
 function cekKejadian(){document.getElementById('box_kejadian').style.display=document.getElementById('kejadian_pilih').value=='Ada'?'block':'none';}
