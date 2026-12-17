@@ -27,7 +27,7 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 .foto .item img{width:100%;height:120px;object-fit:cover;border:1px solid #999;border-radius:5px;background:#000}
 .foto .item span{font-size:12px;display:block;margin-top:4px;font-weight:bold}
 .foto .nomor{position:absolute!important;top:5px;left:5px;background:transparent;color:#000;font-weight:bold;width:28px!important;height:28px;display:flex!important;align-items:center;justify-content:center;font-size:28px!important;border:none;margin-top:0!important;z-index:2;-webkit-text-stroke:1px #fff;text-shadow:1px 1px 2px #fff}
-.foto .jam-foto{position:absolute!important;left:0;right:0;bottom:22px!important;background:rgba(0,0,0,0.65);color:#fff!important;font-size:9px!important;font-weight:bold!important;text-align:center!important;padding:3px 2px!important;margin:0!important;border-radius:0 0 5px 5px;z-index:2}
+.foto .jam-foto{position:absolute!important;left:0;right:0;bottom:22px!important;background:rgba(0,0,0,0.65);color:#fff!important;font-size:9px!important;font-weight:bold!important;text-align:center!important;padding:3px 2px!important;margin:0!important;border-radius:0 0 5px 5px;z-index:2;line-height:1.3}
 .kop-judul{text-align:center}
 .freq-wrap{display:flex;align-items:center;gap:6px;margin-top:4px}
 .freq-wrap input{flex:1;text-align:center;font-weight:bold}
@@ -35,7 +35,7 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 .preview .wrap{position:relative;width:32%}
 .preview .wrap img{width:100%;height:90px;object-fit:cover;border-radius:5px}
 .preview .nomor{position:absolute;top:5px;left:5px;background:transparent;color:#000;font-weight:bold;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:28px;border:none;-webkit-text-stroke:1px #fff;text-shadow:1px 1px 2px #fff}
-.preview .jam-foto{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.65);color:#fff;font-size:8px;font-weight:bold;text-align:center;padding:3px 1px;border-radius:0 0 5px 5px}
+.preview .jam-foto{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.65);color:#fff;font-size:8px;font-weight:bold;text-align:center;padding:3px 1px;border-radius:0 0 5px 5px;line-height:1.3}
 .blok-poin{background:#0f3a6e;padding:10px;border-radius:8px;margin-top:10px}
 .blok-foto{background:#0f3a6e;padding:10px;border-radius:8px;margin-top:12px;border-top:3px solid #ffc107}
 .blok-foto .judul{font-weight:bold;text-align:center;margin-bottom:6px}
@@ -63,9 +63,9 @@ button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;bo
 </div>
 <div class="blok-foto">
 <div class="judul">DOKUMENTASI FOTO</div>
-<label>Foto 1</label><div class="btn2"><button onclick="document.getElementById('foto1_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto1').click()">🖼️ Galeri</button></div><input type="file" id="foto1_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto1').files=this.files;previewFoto()"><input type="file" id="foto1" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket1" placeholder="Keterangan Foto 1">
-<label>Foto 2</label><div class="btn2"><button onclick="document.getElementById('foto2_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto2').click()">🖼️ Galeri</button></div><input type="file" id="foto2_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto2').files=this.files;previewFoto()"><input type="file" id="foto2" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket2" placeholder="Keterangan Foto 2">
-<label>Foto 3</label><div class="btn2"><button onclick="document.getElementById('foto3_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto3').click()">🖼️ Galeri</button></div><input type="file" id="foto3_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto3').files=this.files;previewFoto()"><input type="file" id="foto3" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket3" placeholder="Keterangan Foto 3">
+<label>Foto 1</label><div class="btn2"><button onclick="document.getElementById('foto1_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto1').click()">🖼️ Galeri</button></div><input type="file" id="foto1_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto1').files=this.files;previewFoto()"><input type="file" id="foto1" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket1" placeholder="Keterangan Foto 1" oninput="updateKetFoto()">
+<label>Foto 2</label><div class="btn2"><button onclick="document.getElementById('foto2_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto2').click()">🖼️ Galeri</button></div><input type="file" id="foto2_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto2').files=this.files;previewFoto()"><input type="file" id="foto2" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket2" placeholder="Keterangan Foto 2" oninput="updateKetFoto()">
+<label>Foto 3</label><div class="btn2"><button onclick="document.getElementById('foto3_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto3').click()">🖼️ Galeri</button></div><input type="file" id="foto3_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto3').files=this.files;previewFoto()"><input type="file" id="foto3" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket3" placeholder="Keterangan Foto 3" oninput="updateKetFoto()">
 </div>
 <div class="preview" id="preview"></div>
 <button onclick="tampil()">LIHAT LAPORAN</button>
@@ -84,17 +84,19 @@ var fotoData=["","",""];
 var fotoFiles=[null,null,null];
 function getFreq(){var a=document.getElementById('freq1').value.trim();var b=document.getElementById('freq2').value.trim();if(!a&&!b)return"";if(a&&b)return a+"."+b+" MHz";if(a)return a+" MHz";return b+" MHz";}
 function getJamTglFoto(){var t=document.getElementById('tanggal').value||'';var j=document.getElementById('jam').value||'';var tt=t?t.split('-').reverse().join('/') : '';return (tt?tt+' | ':'')+j+' WITA';}
+function getKets(){return [document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];}
+function updateKetFoto(){var kets=getKets();document.querySelectorAll('#preview .wrap').forEach(function(w,i){var jm=w.querySelector('.jam-foto');if(jm){var ket=kets[i]||'';jm.innerHTML=(ket?ket+'<br>':'')+getJamTglFoto();}});}
 function simpanOtomatis(){try{var d={};["tanggal","posko","lalin","cuaca","kejadian_pilih","kejadian","bantuan_pilih","bantuan","kondisi","kendala","ket1","ket2","ket3","freq1","freq2"].forEach(function(id){var el=document.getElementById(id);if(el)d[id]=el.value;});d['freq']=getFreq();localStorage.setItem('rapi_laporan_mobile',JSON.stringify(d));}catch(e){}}
 function muatOtomatis(){try{var raw=localStorage.getItem('rapi_laporan_mobile');if(!raw)return;var data=JSON.parse(raw);Object.keys(data).forEach(function(id){var el=document.getElementById(id);if(el)el.value=data[id];});cekKejadian();cekBantuan();cekKendala();}catch(e){}}
 document.addEventListener('input',simpanOtomatis);document.addEventListener('change',simpanOtomatis);muatOtomatis();
-function updateJam(){var now=new Date();var tgl=now.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'});var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.querySelectorAll('.jam_txt').forEach(function(el){el.innerText=jam;});document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tgl;});document.getElementById('jam').value=jam;if(!document.getElementById('tanggal').value){document.getElementById('tanggal').value=now.toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});} document.querySelectorAll('.jam-foto').forEach(function(el){el.innerText=getJamTglFoto();});}
+function updateJam(){var now=new Date();var tgl=now.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'});var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.querySelectorAll('.jam_txt').forEach(function(el){el.innerText=jam;});document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tgl;});document.getElementById('jam').value=jam;if(!document.getElementById('tanggal').value){document.getElementById('tanggal').value=now.toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});} updateKetFoto();}
 updateJam();setInterval(updateJam,1000);
-function previewFoto(){var ids=["foto1","foto2","foto3"];var out=document.getElementById('preview');out.innerHTML='';ids.forEach(function(id,idx){var inp=document.getElementById(id);var f=inp.files[0];fotoFiles[idx]=f||null;if(f){var r=new FileReader();r.onload=function(e){fotoData[idx]=e.target.result;var wrap=document.createElement('div');wrap.className='wrap';var img=document.createElement('img');img.src=e.target.result;var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);var jm=document.createElement('div');jm.className='jam-foto';jm.innerText=getJamTglFoto();wrap.appendChild(img);wrap.appendChild(no);wrap.appendChild(jm);out.appendChild(wrap);};r.readAsDataURL(f);}});}
+function previewFoto(){var ids=["foto1","foto2","foto3"];var out=document.getElementById('preview');out.innerHTML='';ids.forEach(function(id,idx){var inp=document.getElementById(id);var f=inp.files[0];fotoFiles[idx]=f||null;if(f){var r=new FileReader();r.onload=function(e){fotoData[idx]=e.target.result;var wrap=document.createElement('div');wrap.className='wrap';var img=document.createElement('img');img.src=e.target.result;var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);var jm=document.createElement('div');jm.className='jam-foto';var ket=getKets()[idx]||'';jm.innerHTML=(ket?ket+'<br>':'')+getJamTglFoto();wrap.appendChild(img);wrap.appendChild(no);wrap.appendChild(jm);out.appendChild(wrap);};r.readAsDataURL(f);}});}
 function cekKejadian(){document.getElementById('box_kejadian').style.display=document.getElementById('kejadian_pilih').value=='Ada'?'block':'none';}
 function cekBantuan(){document.getElementById('box_bantuan').style.display=document.getElementById('bantuan_pilih').value=='Ada'?'block':'none';}
 function cekKendala(){document.getElementById('box_kendala').style.display=document.getElementById('kondisi').value=='Ada Kendala'?'block':'none';}
 function cekWajib(){if(!getFreq()){alert('Isi dulu Frekuensi Kerja!');return false;}if(!document.getElementById('posko').value.trim()){alert('Isi dulu Nama Penanggung Jawab Informasi!');return false;}return true;}
-function tampil(){if(!cekWajib())return;simpanOtomatis();updateJam();document.getElementById('hasil').style.display='block';document.getElementById('btnWA').style.display='block';document.getElementById('o_tanggal').innerText=document.getElementById('tanggal').value;document.getElementById('o_jam').innerText=document.getElementById('jam').value;document.getElementById('o_posko').innerText=document.getElementById('posko').value;document.getElementById('o_freq').innerText=getFreq();document.getElementById('o_lalin').innerText=document.getElementById('lalin').value;document.getElementById('o_cuaca').innerText=document.getElementById('cuaca').value;var k=document.getElementById('kejadian_pilih').value;document.getElementById('o_kejadian').innerText=k=='Nihil'?'Nihil':'Ada - '+document.getElementById('kejadian').value;var b=document.getElementById('bantuan_pilih').value;document.getElementById('o_bantuan').innerText=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;var c=document.getElementById('kondisi').value;document.getElementById('o_kondisi').innerText=c;document.getElementById('o_kendala').innerText=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';var out=document.getElementById('o_foto');out.innerHTML='';var kets=[document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];fotoData.forEach(function(src,idx){if(src){var div=document.createElement('div');div.className='item';var im=document.createElement('img');im.src=src;div.appendChild(im);var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);div.appendChild(no);var jm=document.createElement('div');jm.className='jam-foto';jm.innerText=getJamTglFoto();div.appendChild(jm);var sp=document.createElement('span');sp.innerText=kets[idx]||('Foto '+(idx+1));div.appendChild(sp);out.appendChild(div);}});window.scrollTo(0,document.body.scrollHeight);}
+function tampil(){if(!cekWajib())return;simpanOtomatis();updateJam();document.getElementById('hasil').style.display='block';document.getElementById('btnWA').style.display='block';document.getElementById('o_tanggal').innerText=document.getElementById('tanggal').value;document.getElementById('o_jam').innerText=document.getElementById('jam').value;document.getElementById('o_posko').innerText=document.getElementById('posko').value;document.getElementById('o_freq').innerText=getFreq();document.getElementById('o_lalin').innerText=document.getElementById('lalin').value;document.getElementById('o_cuaca').innerText=document.getElementById('cuaca').value;var k=document.getElementById('kejadian_pilih').value;document.getElementById('o_kejadian').innerText=k=='Nihil'?'Nihil':'Ada - '+document.getElementById('kejadian').value;var b=document.getElementById('bantuan_pilih').value;document.getElementById('o_bantuan').innerText=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;var c=document.getElementById('kondisi').value;document.getElementById('o_kondisi').innerText=c;document.getElementById('o_kendala').innerText=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';var out=document.getElementById('o_foto');out.innerHTML='';var kets=getKets();fotoData.forEach(function(src,idx){if(src){var div=document.createElement('div');div.className='item';var im=document.createElement('img');im.src=src;div.appendChild(im);var no=document.createElement('span');no.className='nomor';no.innerText=(idx+1);div.appendChild(no);var jm=document.createElement('div');jm.className='jam-foto';var ket=kets[idx]||'';jm.innerHTML=(ket?ket+'<br>':'')+getJamTglFoto();div.appendChild(jm);var sp=document.createElement('span');sp.innerText=kets[idx]||('Foto '+(idx+1));div.appendChild(sp);out.appendChild(div);}});window.scrollTo(0,document.body.scrollHeight);}
 function buatTeks(){
 var tgl=document.getElementById('tanggal').value;
 var jam=document.getElementById('jam').value;
@@ -108,7 +110,7 @@ var b=document.getElementById('bantuan_pilih').value;
 var ban=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;
 var c=document.getElementById('kondisi').value;
 var ken=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';
-var kets=[document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];
+var kets=getKets();
 var dok='';
 kets.forEach(function(v,i){ if(fotoData[i]){ dok += '\n- Foto '+(i+1)+' : '+(v||'Dokumentasi'); } });
 return '*LAPORAN SITUASI POSKO MOBILE BANKOM NATARU*\n\nTanggal : '+tgl+'\nJam Laporan : '+jam+' WITA\nNama Penanggung Jawab Informasi : *'+nama+'*\nFrekuensi Kerja : '+freq+'\n\n1. Situasi Arus Lalin : '+lalin+'\n2. Cuaca : '+cuaca+'\n3. Kejadian Menonjol : '+kej+'\n4. Giat Bantuan : '+ban+'\n5. Kondisi Personel & Peralatan : '+c+ken+'\n\nDokumentasi :'+(dok||'\n- (Tidak ada foto)');
@@ -129,17 +131,17 @@ function tambahNomorKeFoto(file, nomor){
       var x = size * 0.35, y = size * 0.3;
       ctx.strokeText(String(nomor), x, y);
       ctx.fillText(String(nomor), x, y);
+      var ket = getKets()[nomor-1] || '';
       var teksJam = getJamTglFoto();
-      if(teksJam){
-        var fs = Math.floor(canvas.width * 0.038);
-        ctx.font = 'bold ' + fs + 'px Arial';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        var barH = fs * 2;
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
-        ctx.fillStyle = '#fff';
-        ctx.fillText(teksJam, canvas.width/2, canvas.height - barH/2);
-      }
+      var fs = Math.floor(canvas.width * 0.038);
+      ctx.font = 'bold ' + fs + 'px Arial';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var barH = ket ? fs * 4.2 : fs * 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+      ctx.fillStyle = '#fff';
+      if(ket){ ctx.fillText(ket, canvas.width/2, canvas.height - barH + fs*1.1); ctx.fillText(teksJam, canvas.width/2, canvas.height - barH + fs*3.1); }
+      else { ctx.fillText(teksJam, canvas.width/2, canvas.height - barH/2); }
       canvas.toBlob(function(blob){
         resolve(new File([blob], file.name || ('foto'+nomor+'.jpg'), {type:'image/jpeg'}));
       }, 'image/jpeg', 0.92);
