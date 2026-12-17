@@ -110,13 +110,40 @@ var dok='';
 kets.forEach(function(v,i){ if(fotoData[i]){ dok += '\n- Foto '+(i+1)+' : '+(v||'Dokumentasi'); } });
 return '*LAPORAN SITUASI POSKO MOBILE BANKOM NATARU*\n\nTanggal : '+tgl+'\nJam Laporan : '+jam+' WITA\nNama Penanggung Jawab Informasi : *'+nama+'*\nFrekuensi Kerja : '+freq+'\n\n1. Situasi Arus Lalin : '+lalin+'\n2. Cuaca : '+cuaca+'\n3. Kejadian Menonjol : '+kej+'\n4. Giat Bantuan : '+ban+'\n5. Kondisi Personel & Peralatan : '+c+ken+'\n\nDokumentasi :'+(dok||'\n- (Tidak ada foto)');
 }
+function tambahNomorKeFoto(file, nomor){
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var size = Math.floor(canvas.width * 0.09);
+      ctx.font = 'bold ' + size + 'px Arial';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.lineWidth = size * 0.18; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
+      ctx.fillStyle = '#000';
+      var x = size * 0.35, y = size * 0.3;
+      ctx.strokeText(String(nomor), x, y);
+      ctx.fillText(String(nomor), x, y);
+      canvas.toBlob(function(blob){
+        resolve(new File([blob], file.name || ('foto'+nomor+'.jpg'), {type:'image/jpeg'}));
+      }, 'image/jpeg', 0.92);
+    };
+    img.onerror = function(){ resolve(file); };
+    img.src = URL.createObjectURL(file);
+  });
+}
 async function kirimWA(){
 if(!cekWajib())return;
 tampil();
 var teks=buatTeks();
-var files=fotoFiles.filter(function(f){return f;});
-if(files.length>0 && navigator.share && navigator.canShare && navigator.canShare({files:files})){
-  try{ await navigator.share({title:'Laporan Posko Mobile', text:teks, files:files}); return; }catch(e){ if(e.name=='AbortError') return; }
+var list=[];
+for(var i=0;i<fotoFiles.length;i++){
+  if(fotoFiles[i]){ list.push(await tambahNomorKeFoto(fotoFiles[i], i+1)); }
+}
+if(list.length>0 && navigator.share && navigator.canShare && navigator.canShare({files:list})){
+  try{ await navigator.share({title:'Laporan Posko Mobile', text:teks, files:list}); return; }catch(e){ if(e.name=='AbortError') return; }
 }
 window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank');
 }
