@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Situasi Posko Mobile Bankom Nataru</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0b2a5b;color:#fff;margin:0;padding:10px}
+.box{max-width:480px;margin:auto;background:#123f7a;padding:14px;border-radius:10px}
+h2{font-size:19px;text-align:center;margin:6px} h3{font-size:14px;text-align:center;margin:4px}
+.jam{text-align:center;background:#ffc107;color:#000;padding:7px;border-radius:7px;font-weight:bold;font-size:13px;margin:8px 0;white-space:nowrap;overflow:hidden}
+label{display:block;margin-top:10px;font-weight:bold;font-size:14px}
+input,select,textarea{width:100%;padding:11px;margin-top:4px;border-radius:8px;border:none;font-size:15px}
+#posko{font-weight:700;color:#000}
+button{width:100%;padding:13px;margin-top:16px;background:#ffc107;border:none;border-radius:10px;font-size:16px;font-weight:bold}
+.btn2{display:flex;gap:8px;margin-top:4px}
+.btn2 button{margin-top:0;padding:11px;font-size:14px}
+.btn2 button.putih{background:#fff}
+.hasil{background:#fff;color:#000;padding:14px 16px;border-radius:8px;margin-top:14px;font-size:15px;line-height:1.5}
+.hasil p{text-align:left;margin:6px 0}
+.foto{display:flex;gap:6px;margin-top:6px;clear:both}
+.foto .item{flex:1;text-align:center;min-width:0}
+.foto .item img{width:100%;height:120px;object-fit:contain;border:1px solid #999;border-radius:5px;background:#f2f2f2}
+.foto .item span{font-size:12px;display:block;margin-top:4px;font-weight:bold}
+.kop-judul{text-align:center}
+.freq-wrap{display:flex;align-items:center;gap:6px;margin-top:4px}
+.freq-wrap input{flex:1;text-align:center;font-weight:bold}
+.preview img{width:32%;margin:2px;border-radius:5px}
+.blok-poin{background:#0f3a6e;padding:10px;border-radius:8px;margin-top:10px}
+.blok-foto{background:#0f3a6e;padding:10px;border-radius:8px;margin-top:12px;border-top:3px solid #ffc107}
+.blok-foto .judul{font-weight:bold;text-align:center;margin-bottom:6px}
+.btn-wa{background:#25D366!important;color:#fff!important}
+</style>
+</head>
+<body>
+<div class="box" id="mainBox">
+<h3>Web Resmi RAPI Wil 02 Gowa</h3><h2>LAPORAN SITUASI POSKO MOBILE BANKOM NATARU</h2>
+<div class="jam no-print" id="jam_live">Memuat jam...</div>
+<div class="no-print">
+<label>Tanggal :</label><input type="date" id="tanggal">
+<label>Jam Laporan (Otomatis) :</label><input type="text" id="jam" readonly style="background:#e8e8e8;font-weight:bold">
+<label>Nama Penanggung Jawab Informasi *</label><input type="text" id="posko" placeholder="Contoh: Arman JZ24CHB">
+<label>Frekuensi Kerja *</label><div class="freq-wrap"><input type="text" id="freq1" placeholder="143" maxlength="3" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span>.</span><input type="text" id="freq2" placeholder="250" maxlength="3" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span>MHz</span></div>
+<div class="blok-poin">
+<label>1. Arus Lalin :</label><select id="lalin"><option>Lancar</option><option>Ramai Lancar</option><option>Padat</option><option>Macet</option></select>
+<label>2. Cuaca :</label><select id="cuaca"><option>Cerah</option><option>Berawan</option><option>Hujan Ringan</option><option>Hujan Lebat</option></select>
+<label>3. Kejadian Menonjol :</label><select id="kejadian_pilih" onchange="cekKejadian()"><option>Nihil</option><option>Ada</option></select><div id="box_kejadian" style="display:none"><textarea id="kejadian" rows="3" placeholder="Uraikan kejadiannya"></textarea></div>
+<label>4. Giat Bantuan :</label><select id="bantuan_pilih" onchange="cekBantuan()"><option>Nihil</option><option>Ada</option></select><div id="box_bantuan" style="display:none"><textarea id="bantuan" rows="3" placeholder="Sebutkan giat bantuannya"></textarea></div>
+<label>5. Kondisi Personel & Peralatan :</label><select id="kondisi" onchange="cekKendala()"><option>Aman</option><option>Baik</option><option>Ada Kendala</option></select><div id="box_kendala" style="display:none"><textarea id="kendala" rows="2" placeholder="Sebutkan kendalanya"></textarea></div>
+</div>
+<div class="blok-foto">
+<div class="judul">DOKUMENTASI FOTO</div>
+<label>Foto 1</label><div class="btn2"><button onclick="document.getElementById('foto1_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto1').click()">🖼️ Galeri</button></div><input type="file" id="foto1_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto1').files=this.files;previewFoto()"><input type="file" id="foto1" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket1" placeholder="Keterangan Foto 1">
+<label>Foto 2</label><div class="btn2"><button onclick="document.getElementById('foto2_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto2').click()">🖼️ Galeri</button></div><input type="file" id="foto2_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto2').files=this.files;previewFoto()"><input type="file" id="foto2" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket2" placeholder="Keterangan Foto 2">
+<label>Foto 3</label><div class="btn2"><button onclick="document.getElementById('foto3_cam').click()">📷 Kamera</button><button class="putih" onclick="document.getElementById('foto3').click()">🖼️ Galeri</button></div><input type="file" id="foto3_cam" accept="image/*" capture="environment" style="display:none" onchange="document.getElementById('foto3').files=this.files;previewFoto()"><input type="file" id="foto3" accept="image/*" style="display:none" onchange="previewFoto()"><input type="text" id="ket3" placeholder="Keterangan Foto 3">
+</div>
+<div class="preview" id="preview"></div>
+<button onclick="tampil()">LIHAT LAPORAN</button>
+</div>
+<div class="hasil" id="hasil" style="display:none">
+<div class="kop-judul"><h2>LAPORAN SITUASI POSKO MOBILE BANKOM NATARU</h2></div>
+<p>Tanggal : <b id="o_tanggal"></b><br>Jam Laporan : <b id="o_jam"></b> WITA<br>Nama Penanggung Jawab Informasi : <b id="o_posko"></b><br>Frekuensi Kerja : <b id="o_freq"></b></p>
+<p>1. Situasi Arus Lalin : <b id="o_lalin"></b><br>2. Cuaca : <b id="o_cuaca"></b><br>3. Kejadian Menonjol : <b id="o_kejadian"></b><br>4. Giat Bantuan : <b id="o_bantuan"></b><br>5. Kondisi Personel & Peralatan : <b id="o_kondisi"></b> <span id="o_kendala"></span></p>
+<div style="clear:both"></div>
+<p>Dokumentasi :</p><div class="foto" id="o_foto"></div>
+</div>
+<button class="no-print btn-wa" onclick="kirimWA()" style="display:none" id="btnWA">📲 KIRIM KE WA + FOTO</button>
+</div>
+<script>
+var fotoData=["","",""];
+var fotoFiles=[null,null,null];
+function getFreq(){var a=document.getElementById('freq1').value.trim();var b=document.getElementById('freq2').value.trim();if(!a&&!b)return"";if(a&&b)return a+"."+b+" MHz";if(a)return a+" MHz";return b+" MHz";}
+function simpanOtomatis(){try{var d={};["tanggal","posko","lalin","cuaca","kejadian_pilih","kejadian","bantuan_pilih","bantuan","kondisi","kendala","ket1","ket2","ket3","freq1","freq2"].forEach(function(id){var el=document.getElementById(id);if(el)d[id]=el.value;});d['freq']=getFreq();localStorage.setItem('rapi_laporan_mobile',JSON.stringify(d));}catch(e){}}
+function muatOtomatis(){try{var raw=localStorage.getItem('rapi_laporan_mobile');if(!raw)return;var data=JSON.parse(raw);Object.keys(data).forEach(function(id){var el=document.getElementById(id);if(el)el.value=data[id];});cekKejadian();cekBantuan();cekKendala();}catch(e){}}
+document.addEventListener('input',simpanOtomatis);document.addEventListener('change',simpanOtomatis);muatOtomatis();
+function updateJam(){var now=new Date();var tgl=now.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'});var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});document.getElementById('jam_live').innerText='🕒 '+tgl+' | '+jam+' WITA';document.getElementById('jam').value=jam;if(!document.getElementById('tanggal').value){document.getElementById('tanggal').value=now.toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});}}
+updateJam();setInterval(updateJam,1000);
+function previewFoto(){var ids=["foto1","foto2","foto3"];var out=document.getElementById('preview');out.innerHTML='';ids.forEach(function(id,idx){var inp=document.getElementById(id);var f=inp.files[0];fotoFiles[idx]=f||null;if(f){var r=new FileReader();r.onload=function(e){fotoData[idx]=e.target.result;var img=document.createElement('img');img.src=e.target.result;out.appendChild(img);};r.readAsDataURL(f);}});}
+function cekKejadian(){document.getElementById('box_kejadian').style.display=document.getElementById('kejadian_pilih').value=='Ada'?'block':'none';}
+function cekBantuan(){document.getElementById('box_bantuan').style.display=document.getElementById('bantuan_pilih').value=='Ada'?'block':'none';}
+function cekKendala(){document.getElementById('box_kendala').style.display=document.getElementById('kondisi').value=='Ada Kendala'?'block':'none';}
+function cekWajib(){if(!getFreq()){alert('Isi dulu Frekuensi Kerja!');return false;}if(!document.getElementById('posko').value.trim()){alert('Isi dulu Nama Penanggung Jawab Informasi!');return false;}return true;}
+function tampil(){if(!cekWajib())return;simpanOtomatis();updateJam();document.getElementById('hasil').style.display='block';document.getElementById('btnWA').style.display='block';document.getElementById('o_tanggal').innerText=document.getElementById('tanggal').value;document.getElementById('o_jam').innerText=document.getElementById('jam').value;document.getElementById('o_posko').innerText=document.getElementById('posko').value;document.getElementById('o_freq').innerText=getFreq();document.getElementById('o_lalin').innerText=document.getElementById('lalin').value;document.getElementById('o_cuaca').innerText=document.getElementById('cuaca').value;var k=document.getElementById('kejadian_pilih').value;document.getElementById('o_kejadian').innerText=k=='Nihil'?'Nihil':'Ada - '+document.getElementById('kejadian').value;var b=document.getElementById('bantuan_pilih').value;document.getElementById('o_bantuan').innerText=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;var c=document.getElementById('kondisi').value;document.getElementById('o_kondisi').innerText=c;document.getElementById('o_kendala').innerText=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';var out=document.getElementById('o_foto');out.innerHTML='';var kets=[document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];fotoData.forEach(function(src,idx){if(src){var div=document.createElement('div');div.className='item';var im=document.createElement('img');im.src=src;div.appendChild(im);var sp=document.createElement('span');sp.innerText=kets[idx]||('Foto '+(idx+1));div.appendChild(sp);out.appendChild(div);}});window.scrollTo(0,document.body.scrollHeight);}
+function buatTeks(){
+var tgl=document.getElementById('tanggal').value;
+var jam=document.getElementById('jam').value;
+var nama=document.getElementById('posko').value;
+var freq=getFreq();
+var lalin=document.getElementById('lalin').value;
+var cuaca=document.getElementById('cuaca').value;
+var k=document.getElementById('kejadian_pilih').value;
+var kej=k=='Nihil'?'Nihil':'Ada - '+document.getElementById('kejadian').value;
+var b=document.getElementById('bantuan_pilih').value;
+var ban=b=='Nihil'?'Nihil':'Ada - '+document.getElementById('bantuan').value;
+var c=document.getElementById('kondisi').value;
+var ken=c=='Ada Kendala'?' - '+document.getElementById('kendala').value:'';
+var kets=[document.getElementById('ket1').value,document.getElementById('ket2').value,document.getElementById('ket3').value];
+var dok='';
+kets.forEach(function(v,i){ if(fotoData[i]){ dok += '\n- Foto '+(i+1)+' : '+(v||'Dokumentasi'); } });
+return '*LAPORAN SITUASI POSKO MOBILE BANKOM NATARU*\n\nTanggal : '+tgl+'\nJam Laporan : '+jam+' WITA\nNama Penanggung Jawab Informasi : *'+nama+'*\nFrekuensi Kerja : '+freq+'\n\n1. Situasi Arus Lalin : '+lalin+'\n2. Cuaca : '+cuaca+'\n3. Kejadian Menonjol : '+kej+'\n4. Giat Bantuan : '+ban+'\n5. Kondisi Personel & Peralatan : '+c+ken+'\n\nDokumentasi :'+(dok||'\n- (Tidak ada foto)');
+}
+async function kirimWA(){
+if(!cekWajib())return;
+tampil();
+var teks=buatTeks();
+var files=fotoFiles.filter(function(f){return f;});
+if(files.length>0 && navigator.share && navigator.canShare && navigator.canShare({files:files})){
+  try{ await navigator.share({title:'Laporan Posko Mobile', text:teks, files:files}); return; }catch(e){ if(e.name=='AbortError') return; }
+}
+window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank');
+}
+</script>
+</body>
+</html>
