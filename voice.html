@@ -61,12 +61,18 @@ input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:non
 </div>
 <script type="module">
 import {joinRoom, selfId} from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/+esm';
-// === TAMBAHAN: SIMPAN CALLSIGN / NAMA SAJA, TIDAK GANGGU YANG LAIN ===
+// === TAMBAHAN: SIMPAN CALLSIGN / NAMA + CHANNEL SAJA, TIDAK GANGGU YANG LAIN ===
 var _callsignInput = document.getElementById('callsign');
+var _channelInput = document.getElementById('channel');
 var _savedName = localStorage.getItem('rapi_callsign');
+var _savedChannel = localStorage.getItem('rapi_channel');
 if (_savedName && _callsignInput) { _callsignInput.value = _savedName; }
+if (_savedChannel && _channelInput) { _channelInput.value = _savedChannel; }
 if (_callsignInput) {
   _callsignInput.addEventListener('input', function(){ localStorage.setItem('rapi_callsign', _callsignInput.value); });
+}
+if (_channelInput) {
+  _channelInput.addEventListener('change', function(){ localStorage.setItem('rapi_channel', _channelInput.value); });
 }
 // === SELESAI TAMBAHAN ===
 var BULAN_SINGKAT=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -159,6 +165,7 @@ window.join = async function(){
   myChannel = document.getElementById('channel').value;
   if(!myName){ alert('Isi dulu Callsign / Nama!'); return; }
   localStorage.setItem('rapi_callsign', myName);
+  localStorage.setItem('rapi_channel', myChannel);
   try{
     localStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false});
     localStream.getAudioTracks().forEach(t=>t.enabled=false);
