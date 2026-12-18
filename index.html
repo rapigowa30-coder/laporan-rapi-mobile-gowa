@@ -119,6 +119,22 @@ var dok='';
 kets.forEach(function(v,i){ if(fotoData[i]){ dok += '\n- Foto '+(i+1)+' : '+(v||'Dokumentasi'); } });
 return '*LAPORAN SITUASI POSKO MOBILE BANKOM NATARU*\n\nTanggal : '+tgl+'\nJam Laporan : '+jam+' WITA\nNama Penanggung Jawab Informasi : *'+nama+'*\nFrekuensi Kerja : '+freq+'\n\n1. Situasi Arus Lalin : '+lalin+'\n2. Cuaca : '+cuaca+'\n3. Kejadian Menonjol : '+kej+'\n4. Giat Bantuan : '+ban+'\n5. Kondisi Personel & Peralatan : '+c+ken+'\n\nDokumentasi :'+(dok||'\n- (Tidak ada foto)');
 }
+function bungkusTeks(ctx, teks, maxWidth){
+  var kata = teks.split(' ');
+  var baris = [];
+  var barisSekarang = '';
+  for(var i=0;i<kata.length;i++){
+    var coba = barisSekarang ? barisSekarang + ' ' + kata[i] : kata[i];
+    if(ctx.measureText(coba).width > maxWidth && barisSekarang){
+      baris.push(barisSekarang);
+      barisSekarang = kata[i];
+    } else {
+      barisSekarang = coba;
+    }
+  }
+  if(barisSekarang) baris.push(barisSekarang);
+  return baris;
+}
 function tambahNomorKeFoto(file, nomor){
   return new Promise(function(resolve){
     var img = new Image();
@@ -129,15 +145,22 @@ function tambahNomorKeFoto(file, nomor){
       ctx.drawImage(img, 0, 0);
       var ket = getKets()[nomor-1] || '';
       var teksJam = getJamTglFoto();
+      var maxW = canvas.width * 0.92;
       var fs = Math.floor(canvas.width * 0.038);
       ctx.font = 'bold ' + fs + 'px Arial';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      var barH = ket ? fs * 4.2 : fs * 2;
+      var barisKet = ket ? bungkusTeks(ctx, ket, maxW) : [];
+      var barisJam = bungkusTeks(ctx, teksJam, maxW);
+      var totalBaris = barisKet.length + barisJam.length;
+      var lineH = fs * 1.35;
+      var pad = fs * 0.6;
+      var barH = totalBaris * lineH + pad * 2;
       ctx.fillStyle = 'rgba(0,0,0,0.65)';
       ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
       ctx.fillStyle = '#fff';
-      if(ket){ ctx.fillText(ket, canvas.width/2, canvas.height - barH + fs*1.1); ctx.fillText(teksJam, canvas.width/2, canvas.height - barH + fs*3.1); }
-      else { ctx.fillText(teksJam, canvas.width/2, canvas.height - barH/2); }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var y = canvas.height - barH + pad + lineH/2;
+      for(var i=0;i<barisKet.length;i++){ ctx.fillText(barisKet[i], canvas.width/2, y); y += lineH; }
+      for(var j=0;j<barisJam.length;j++){ ctx.fillText(barisJam[j], canvas.width/2, y); y += lineH; }
       canvas.toBlob(function(blob){
         resolve(new File([blob], file.name || ('foto'+nomor+'.jpg'), {type:'image/jpeg'}));
       }, 'image/jpeg', 0.92);
