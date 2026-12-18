@@ -22,22 +22,26 @@ input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:non
 .orang.bicara{background:#FFD700}
 .kecil{font-size:12px;opacity:.85;text-align:center;margin-top:8px}
 .btn2{width:100%;padding:12px;margin-top:10px;border-radius:10px;border:none;background:#fff;font-weight:bold}
+.jalan-putih{overflow:hidden;white-space:nowrap;margin:6px 0}
+.jalan-track{display:inline-flex;white-space:nowrap;animation:jalan 35s linear infinite}
+.jalan-putih .isi{display:inline-block;white-space:nowrap;font-size:12px;opacity:.9;padding-right:40px}
+@keyframes jalan{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
 <div class="box">
 <h3>Web Resmi RAPI Wil 02 Gowa</h3>
 <h2>🎧 RAPIDA VOICE</h2>
-<div class="kecil">Gratis • Tanpa Install • Tekan Untuk Bicara</div>
+<div class="jalan-putih"><div class="jalan-track"><span class="isi">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat • Gratis • Tanpa Install • Tekan Untuk Bicara •</span><span class="isi">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat • Gratis • Tanpa Install • Tekan Untuk Bicara •</span></div></div>
 <label>Callsign / Nama *</label>
 <input id="callsign" placeholder="Contoh: JZ24CHB - Arman" maxlength="25">
 <label>Channel *</label>
 <select id="channel">
-<option value="rapida-posko-induk">Posko Induk</option>
-<option value="rapida-posko-mobile">Posko Mobile</option>
-<option value="rapida-gowa">Gowa</option>
-<option value="rapida-makassar">Makassar</option>
-<option value="rapida-darurat">Darurat / Emergency</option>
+<option value="rapida-143240">143.240 MHz</option>
+<option value="rapida-143000">143.000 MHz</option>
+<option value="rapida-143700">143.700 MHz</option>
+<option value="rapida-142800">142.800 MHz</option>
+<option value="rapida-143100">143.100 MHz</option>
 </select>
 <button class="btn2" id="btnJoin" onclick="join()">MASUK CHANNEL</button>
 <button class="btn2" id="btnKeluar" onclick="keluar()" style="display:none;background:#ff5252;color:#fff">KELUAR</button>
@@ -49,6 +53,15 @@ input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:non
 </div>
 <script type="module">
 import {joinRoom, selfId} from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/+esm';
+var BULAN_SINGKAT=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function updateJam(){
+  var now=new Date();
+  var tgl=now.getDate()+' '+BULAN_SINGKAT[now.getMonth()]+' '+now.getFullYear();
+  var jam=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  document.querySelectorAll('.jam_txt').forEach(function(el){el.innerText=jam;});
+  document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tgl;});
+}
+updateJam(); setInterval(updateJam,1000);
 let room = null, localStream = null, myId = '', myName = '', myChannel = '';
 let peers = {};
 let sedangBicara = false;
