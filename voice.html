@@ -33,7 +33,6 @@ input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:non
 .jalan-track{display:inline-flex;white-space:nowrap;animation:jalan 35s linear infinite}
 .jalan-putih .isi{display:inline-block;white-space:nowrap;font-size:12px;opacity:.9;padding-right:40px}
 @keyframes jalan{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-/* === TAMBAHAN ROOM SANTAI - TIDAK GANGGU YANG LAIN === */
 .musikbox{background:#0f5a28;padding:10px;border-radius:8px;margin-top:12px;display:none}
 .musikbox .row{display:flex;gap:8px;align-items:center;margin-top:6px}
 .musikbox input[type=range]{flex:1}
@@ -103,9 +102,9 @@ function bunyiVox(freq, durasi){
     o.start(); o.stop(ctx.currentTime + durasi/1000);
   }catch(e){}
 }
-// === MUSIK SANTAI + AUTO DUCKING - HANYA AKTIF DI ROOM SANTAI ===
-let musikCtx=null, musikGain=null, musikTimer=null, musikStep=0, musikOn=false, musikMuted=false, musikGenre='dangdut', musikVol=0.6;
-const GENRE_MAP={'rapida-santai-1':{nama:'ROOM SANTAI 1 - Dangdut',genre:'dangdut'},'rapida-santai-2':{nama:'ROOM SANTAI 2 - Pop Akustik',genre:'pop'},'rapida-santai-3':{nama:'ROOM SANTAI 3 - Jazz / Lo-Fi',genre:'jazz'},'rapida-santai-4':{nama:'ROOM SANTAI 4 - Keroncong',genre:'keroncong'},'rapida-santai-5':{nama:'ROOM SANTAI 5 - Religi',genre:'religi'}};
+// === MUSIK SANTAI - SANTAI 1 PAKAI MP3 BENERAN, LAINNYA MASIH BUATAN ===
+let musikCtx=null, musikGain=null, musikTimer=null, musikStep=0, musikOn=false, musikMuted=false, musikGenre='dangdut', musikVol=0.6, musikAudio=null, musikIsMp3=false;
+const GENRE_MAP={'rapida-santai-1':{nama:'ROOM SANTAI 1 - Dangdut',genre:'dangdut',file:'santai1.mp3'},'rapida-santai-2':{nama:'ROOM SANTAI 2 - Pop Akustik',genre:'pop'},'rapida-santai-3':{nama:'ROOM SANTAI 3 - Jazz / Lo-Fi',genre:'jazz'},'rapida-santai-4':{nama:'ROOM SANTAI 4 - Keroncong',genre:'keroncong'},'rapida-santai-5':{nama:'ROOM SANTAI 5 - Religi',genre:'religi'}};
 const SCALES={dangdut:[0,3,5,7,10,12,15],pop:[0,2,4,7,9,12,14],jazz:[0,2,3,5,7,9,10,12],keroncong:[0,2,4,5,7,9,11,12],religi:[0,2,4,5,7,9,11,12]};
 const TEMPO={dangdut:420,pop:500,jazz:580,keroncong:480,religi:540};
 function isSantai(){ return myChannel && myChannel.indexOf('santai')!==-1; }
@@ -117,65 +116,85 @@ function note(freq,t,dur,type,vol){
   o.start(t); o.stop(t+dur+0.05);
 }
 function playStep(){
-  if(!musikOn||musikMuted) { musikStep++; return; }
+  if(!musikOn||musikMuted||musikIsMp3) { musikStep++; return; }
   let t=musikCtx.currentTime+0.02;
   let scale=SCALES[musikGenre]||SCALES.pop;
   let base=220;
   let s=musikStep%16;
-  // bass
   if(s%4===0) note(base/2,t,0.35,'sine',0.22);
   if(musikGenre==='dangdut' && (s===4||s===12)) note(base*1.5,t,0.12,'triangle',0.15);
-  // melodi acak tapi enak - pola diulang 16 langkah
   let pola=[0,2,4,2,5,4,2,1,0,2,4,5,4,2,1,0];
   if(s%2===0){
     let idx=pola[s];
     let f=base*Math.pow(2,scale[idx%scale.length]/12);
     note(f,t,0.4,musikGenre==='jazz'?'sine':'triangle',0.14);
   }
-  // kendang / ketipung untuk dangdut & keroncong
   if((musikGenre==='dangdut'||musikGenre==='keroncong') && (s%2===1)) note(180,t,0.08,'square',0.06);
   musikStep++;
 }
 function startMusik(genre){
   try{
     stopMusik();
-    musikGenre=genre; musikCtx=new (window.AudioContext||window.webkitAudioContext)();
+    musikGenre=genre;
+    // SANTAI 1 = MP3 BENERAN
+    if(myChannel==='rapida-santai-1'){
+      musikIsMp3=true;
+      musikAudio=new Audio('santai1.mp3');
+      musikAudio.loop=true; musikAudio.volume=0.6*musikVol;
+      musikAudio.play().catch(e=>{});
+      musikOn=true; musikMuted=false;
+      document.getElementById('musikBox').style.display='block';
+      document.getElementById('musikLabel').innerText='🎵 ROOM SANTAI 1 - Dangdut (MP3)';
+      document.getElementById('musikInfo').innerText='MP3 beneran - Musik mengecil otomatis kalau ada yang bicara';
+      document.getElementById('btnMusik').innerText='⏸️';
+      return;
+    }
+    // ROOM LAIN = MASIH MUSIK BUATAN
+    musikIsMp3=false;
+    musikCtx=new (window.AudioContext||window.webkitAudioContext)();
     musikGain=musikCtx.createGain(); musikGain.gain.value=0.6*musikVol; musikGain.connect(musikCtx.destination);
     musikOn=true; musikStep=0; musikMuted=false;
     document.getElementById('musikBox').style.display='block';
     document.getElementById('musikLabel').innerText='🎵 '+(GENRE_MAP[myChannel]?.nama||'MUSIK SANTAI');
+    document.getElementById('musikInfo').innerText='Musik mengecil otomatis kalau ada yang bicara';
     document.getElementById('btnMusik').innerText='⏸️';
     musikTimer=setInterval(playStep, TEMPO[musikGenre]||500);
   }catch(e){}
 }
 function stopMusik(){
-  musikOn=false; if(musikTimer) clearInterval(musikTimer); musikTimer=null;
+  musikOn=false; musikIsMp3=false;
+  if(musikTimer) clearInterval(musikTimer); musikTimer=null;
+  if(musikAudio){ try{musikAudio.pause(); musikAudio.src='';}catch(e){} musikAudio=null; }
   if(musikGain) try{musikGain.gain.value=0}catch(e){}
+  if(musikCtx) try{musikCtx.close();}catch(e){}
+  musikCtx=null; musikGain=null;
   document.getElementById('musikBox').style.display='none';
 }
 let duckTimer=null;
 function duck(on){
-  if(!musikCtx||!musikGain||!musikOn) return;
+  if(!musikOn) return;
   if(duckTimer) clearTimeout(duckTimer);
   if(on){
-    musikGain.gain.cancelScheduledValues(musikCtx.currentTime);
-    musikGain.gain.setTargetAtTime(0.06*musikVol, musikCtx.currentTime, 0.08);
+    if(musikIsMp3 && musikAudio) musikAudio.volume=0.06*musikVol;
+    else if(musikCtx && musikGain){ musikGain.gain.cancelScheduledValues(musikCtx.currentTime); musikGain.gain.setTargetAtTime(0.06*musikVol, musikCtx.currentTime, 0.08); }
   } else {
     duckTimer=setTimeout(()=>{
       if(sedangBicara) return;
       let adaBicara=false; Object.keys(peers).forEach(id=>{ if(peers[id].bicara) adaBicara=true; });
       if(adaBicara) return;
-      musikGain.gain.setTargetAtTime(0.6*musikVol, musikCtx.currentTime, 0.6);
+      if(musikIsMp3 && musikAudio) musikAudio.volume=0.6*musikVol;
+      else if(musikCtx && musikGain) musikGain.gain.setTargetAtTime(0.6*musikVol, musikCtx.currentTime, 0.6);
     }, 2000);
   }
 }
 window.toggleMusikManual=function(){
   if(!musikOn) return;
   musikMuted=!musikMuted;
+  if(musikIsMp3 && musikAudio){ if(musikMuted) musikAudio.pause(); else musikAudio.play(); }
   document.getElementById('btnMusik').innerText=musikMuted?'▶️':'⏸️';
   document.getElementById('musikInfo').innerText=musikMuted?'Musik dijeda manual':'Musik mengecil otomatis kalau ada yang bicara';
 };
-document.getElementById('volMusik').addEventListener('input',function(e){ musikVol=e.target.value/100; if(musikGain&&musikCtx) musikGain.gain.setTargetAtTime(0.6*musikVol,musikCtx.currentTime,0.2); });
+document.getElementById('volMusik').addEventListener('input',function(e){ musikVol=e.target.value/100; if(musikIsMp3 && musikAudio) musikAudio.volume=0.6*musikVol; else if(musikGain&&musikCtx) musikGain.gain.setTargetAtTime(0.6*musikVol,musikCtx.currentTime,0.2); });
 // === SELESAI MUSIK ===
 let room = null, localStream = null, voxStream = null, myId = '', myName = '', myChannel = '';
 let peers = {};
@@ -291,7 +310,6 @@ window.join = async function(){
   renderList();
   setInterval(()=>{ if(room) sendName(myName); }, 3000);
   window._sendBicara = sendBicara;
-  // Musik hanya untuk Room Santai, channel lain tidak disentuh
   if(isSantai() && GENRE_MAP[myChannel]) startMusik(GENRE_MAP[myChannel].genre);
 };
 window.keluar = function(){
