@@ -7,21 +7,23 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#1B5E20;color:#fff;margin:0;padding:12px}
-.box{max-width:480px;margin:auto;background:#147a2e;padding:16px;border-radius:12px}
+.box{max-width:480px;margin:auto;background:#147a2e;padding:16px;border-radius:12px;position:relative}
 h2{text-align:center;font-size:19px;margin:6px 0}
 h3{text-align:center;font-size:13px;margin:0 0 10px;opacity:.9}
 label{display:block;margin-top:12px;font-weight:bold;font-size:14px}
 input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:none;font-size:15px}
 .status{text-align:center;background:#0f5a28;padding:10px;border-radius:8px;margin-top:12px;font-size:13px}
 #btnPTT{width:100%;height:110px;margin-top:16px;border-radius:50%;border:none;background:#ffc107;font-size:20px;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none}
-#btnPTT.aktif{background:#ff5252;color:#fff;transform:scale(.97)}
 #btnPTT:disabled{background:#777;color:#ccc}
+#btnPTT.aktif{background:#ff5252!important;color:#fff!important;transform:scale(.97)}
 .member{background:#0f5a28;padding:10px;border-radius:8px;margin-top:12px}
 .member b{display:block;text-align:center;margin-bottom:6px}
 .orang{padding:7px 8px;background:#fff;color:#000;border-radius:6px;margin-top:5px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between}
 .orang.bicara{background:#FFD700}
 .kecil{font-size:12px;opacity:.85;text-align:center;margin-top:8px}
 .btn2{width:100%;padding:12px;margin-top:10px;border-radius:10px;border:none;background:#fff;font-weight:bold}
+#btnVOX{width:46px;height:46px;border-radius:50%;border:none;background:#ffc107;display:none;position:absolute;top:12px;right:12px;cursor:pointer;z-index:5}
+#btnVOX.aktif{background:#ff5252}
 .jalan-putih{overflow:hidden;white-space:nowrap;margin:6px 0}
 .jalan-track{display:inline-flex;white-space:nowrap;animation:jalan 35s linear infinite}
 .jalan-putih .isi{display:inline-block;white-space:nowrap;font-size:12px;opacity:.9;padding-right:40px}
@@ -30,6 +32,7 @@ input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:non
 </head>
 <body>
 <div class="box">
+<button id="btnVOX" onclick="toggleVOX()" title="VOX"></button>
 <h3>Web Resmi RAPI Wil 02 Gowa</h3>
 <h2>🎧 RAPIDA VOICE</h2>
 <div class="jalan-putih"><div class="jalan-track"><span class="isi">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat • Gratis • Tanpa Install • Tekan Untuk Bicara •</span><span class="isi">🕒 <span class="jam_txt">--:--:--</span> • <span class="tgl_txt">--/--/----</span> WITA • Arman Official - JZ24CHB • Salam RAPI 51 55 • Tetap Semangat, Jaga Kesehatan, Utamakan Keselamatan, Pengabdian Tanpa Batas Untuk Masyarakat • Gratis • Tanpa Install • Tekan Untuk Bicara •</span></div></div>
@@ -49,7 +52,7 @@ input,select{width:100%;padding:12px;margin-top:4px;border-radius:8px;border:non
 <button id="btnPTT" disabled>🎤<br>TAHAN UNTUK BICARA</button>
 <div class="kecil" id="infoPTT">Masuk dulu, lalu tahan tombol kuning untuk bicara</div>
 <div class="member"><b>👥 DI CHANNEL INI (<span id="jml">0</span>)</b><div id="list"></div></div>
-<div class="kecil">Tips: Pakai headset biar tidak feedback / bunyi nging. Jika suara tidak keluar, izinkan akses Microphone di Chrome.</div>
+<div class="kecil">Tips: VOX wajib pakai headset. Tekan bulat kecil kuning di pojok kanan atas untuk aktifkan VOX di channel apa saja.</div>
 </div>
 <script type="module">
 import {joinRoom, selfId} from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/+esm';
@@ -62,9 +65,20 @@ function updateJam(){
   document.querySelectorAll('.tgl_txt').forEach(function(el){el.innerText=tgl;});
 }
 updateJam(); setInterval(updateJam,1000);
-let room = null, localStream = null, myId = '', myName = '', myChannel = '';
+function bunyiVox(freq, durasi){
+  try{
+    let ctx = new (window.AudioContext||window.webkitAudioContext)();
+    let o = ctx.createOscillator(); let g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    o.start(); o.stop(ctx.currentTime + durasi/1000);
+  }catch(e){}
+}
+let room = null, localStream = null, voxStream = null, myId = '', myName = '', myChannel = '';
 let peers = {};
 let sedangBicara = false;
+let voxAktif = false, voxTimer = null, voxOn = false, sudahJoin = false;
 const statusEl = document.getElementById('status');
 const listEl = document.getElementById('list');
 function renderList(){
@@ -77,6 +91,56 @@ function renderList(){
   });
   listEl.innerHTML = html;
 }
+async function startVOX(){
+  if(voxTimer) return;
+  try{
+    voxStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}, video:false});
+    let ctx = new (window.AudioContext||window.webkitAudioContext)();
+    let src = ctx.createMediaStreamSource(voxStream);
+    let analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    let data = new Uint8Array(analyser.fftSize);
+    let diamSejak = Date.now();
+    let mulaiAbaikan = Date.now() + 1200;
+    voxTimer = setInterval(()=>{
+      if(!voxAktif) return;
+      if(Date.now() < mulaiAbaikan) return;
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for(let i=0;i<data.length;i++){ let v = data[i]-128; sum += v*v; }
+      let rms = Math.sqrt(sum / data.length);
+      if(rms > 5){
+        diamSejak = Date.now();
+        if(!voxOn){ voxOn = true; setPTT(true); }
+      } else {
+        if(voxOn && Date.now() - diamSejak > 1000){ voxOn = false; setPTT(false); }
+      }
+    }, 80);
+  }catch(e){}
+}
+window.toggleVOX = function(){
+  if(!sudahJoin) return;
+  voxAktif = !voxAktif;
+  let btnVOX = document.getElementById('btnVOX');
+  let btnPTT = document.getElementById('btnPTT');
+  if(voxAktif){
+    bunyiVox(880, 200);
+    btnVOX.classList.add('aktif');
+    btnPTT.classList.remove('aktif');
+    btnPTT.innerHTML = '🎤<br>VOX SIAP - BICARA SAJA';
+    document.getElementById('infoPTT').innerText = 'VOX AKTIF di channel ini: Bunyi tit sudah keluar, silahkan bicara. Diam 1 detik mic tertutup. Tekan bulat kecil di pojok kanan atas lagi untuk kembali ke mode tahan tombol. Wajib pakai headset.';
+    startVOX();
+  } else {
+    bunyiVox(440, 200);
+    voxOn = false; setPTT(false);
+    btnVOX.classList.remove('aktif');
+    btnPTT.classList.remove('aktif');
+    btnPTT.innerHTML = '🎤<br>TAHAN UNTUK BICARA';
+    document.getElementById('infoPTT').innerText = 'Mode tahan tombol: Tahan tombol kuning untuk bicara. Tekan bulat kecil kuning di pojok kanan atas untuk aktifkan VOX.';
+  }
+  renderList();
+};
 window.join = async function(){
   myName = document.getElementById('callsign').value.trim();
   myChannel = document.getElementById('channel').value;
@@ -91,6 +155,9 @@ window.join = async function(){
   document.getElementById('callsign').disabled = true;
   document.getElementById('channel').disabled = true;
   document.getElementById('btnPTT').disabled = false;
+  sudahJoin = true;
+  document.getElementById('btnVOX').style.display = 'block';
+  document.getElementById('infoPTT').innerText = 'Masuk dulu, lalu tahan tombol kuning untuk bicara. Tekan bulat kecil kuning di pojok kanan atas untuk aktifkan VOX di channel ini.';
   room = joinRoom({appId:'rapida-voice-gowa-2026'}, myChannel);
   const [sendName, getName] = room.makeAction('nama');
   const [sendBicara, getBicara] = room.makeAction('bicara');
@@ -122,6 +189,8 @@ window.join = async function(){
   window._sendBicara = sendBicara;
 };
 window.keluar = function(){
+  if(voxTimer) clearInterval(voxTimer);
+  if(voxStream) voxStream.getTracks().forEach(t=>t.stop());
   if(room) room.leave();
   if(localStream) localStream.getTracks().forEach(t=>t.stop());
   location.reload();
@@ -130,16 +199,21 @@ function setPTT(on){
   if(!localStream) return;
   sedangBicara = on;
   localStream.getAudioTracks().forEach(t=>t.enabled=on);
-  document.getElementById('btnPTT').classList.toggle('aktif', on);
-  document.getElementById('btnPTT').innerHTML = on ? '🔴<br>SEDANG BICARA...' : '🎤<br>TAHAN UNTUK BICARA';
+  if(!voxAktif){
+    document.getElementById('btnPTT').classList.toggle('aktif', on);
+    document.getElementById('btnPTT').innerHTML = on ? '🔴<br>SEDANG BICARA...' : '🎤<br>TAHAN UNTUK BICARA';
+  } else {
+    document.getElementById('btnPTT').classList.toggle('aktif', on);
+    document.getElementById('btnPTT').innerHTML = on ? '🔴<br>VOX: SEDANG BICARA...' : '🎤<br>VOX SIAP - BICARA SAJA';
+  }
   if(window._sendBicara) window._sendBicara(on);
   renderList();
 }
 let btn = document.getElementById('btnPTT');
-btn.addEventListener('pointerdown', e=>{ e.preventDefault(); setPTT(true); });
-btn.addEventListener('pointerup', e=>{ e.preventDefault(); setPTT(false); });
-btn.addEventListener('pointerleave', ()=> setPTT(false));
-btn.addEventListener('pointercancel', ()=> setPTT(false));
+btn.addEventListener('pointerdown', e=>{ e.preventDefault(); if(!voxAktif) setPTT(true); });
+btn.addEventListener('pointerup', e=>{ e.preventDefault(); if(!voxAktif) setPTT(false); });
+btn.addEventListener('pointerleave', ()=>{ if(!voxAktif) setPTT(false); });
+btn.addEventListener('pointercancel', ()=>{ if(!voxAktif) setPTT(false); });
 </script>
 </body>
 </html>
