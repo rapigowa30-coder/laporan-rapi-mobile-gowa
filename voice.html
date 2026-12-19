@@ -102,9 +102,9 @@ function bunyiVox(freq, durasi){
     o.start(); o.stop(ctx.currentTime + durasi/1000);
   }catch(e){}
 }
-// === MUSIK SANTAI - SANTAI 1 PAKAI MP3 BENERAN, LAINNYA MASIH BUATAN ===
+// === MUSIK SANTAI - SEMUA PAKAI MP3 BENERAN ===
 let musikCtx=null, musikGain=null, musikTimer=null, musikStep=0, musikOn=false, musikMuted=false, musikGenre='dangdut', musikVol=0.6, musikAudio=null, musikIsMp3=false;
-const GENRE_MAP={'rapida-santai-1':{nama:'ROOM SANTAI 1 - Dangdut',genre:'dangdut',file:'santai1.mp3'},'rapida-santai-2':{nama:'ROOM SANTAI 2 - Pop Akustik',genre:'pop'},'rapida-santai-3':{nama:'ROOM SANTAI 3 - Jazz / Lo-Fi',genre:'jazz'},'rapida-santai-4':{nama:'ROOM SANTAI 4 - Keroncong',genre:'keroncong'},'rapida-santai-5':{nama:'ROOM SANTAI 5 - Religi',genre:'religi'}};
+const GENRE_MAP={'rapida-santai-1':{nama:'ROOM SANTAI 1 - Dangdut',genre:'dangdut',file:'santai1.mp3'},'rapida-santai-2':{nama:'ROOM SANTAI 2 - Pop Akustik',genre:'pop',file:'santai2.mp3'},'rapida-santai-3':{nama:'ROOM SANTAI 3 - Jazz / Lo-Fi',genre:'jazz',file:'santai3.mp3'},'rapida-santai-4':{nama:'ROOM SANTAI 4 - Keroncong',genre:'keroncong',file:'santai4.mp3'},'rapida-santai-5':{nama:'ROOM SANTAI 5 - Religi',genre:'religi',file:'santai5.mp3'}};
 const SCALES={dangdut:[0,3,5,7,10,12,15],pop:[0,2,4,7,9,12,14],jazz:[0,2,3,5,7,9,10,12],keroncong:[0,2,4,5,7,9,11,12],religi:[0,2,4,5,7,9,11,12]};
 const TEMPO={dangdut:420,pop:500,jazz:580,keroncong:480,religi:540};
 function isSantai(){ return myChannel && myChannel.indexOf('santai')!==-1; }
@@ -136,20 +136,21 @@ function startMusik(genre){
   try{
     stopMusik();
     musikGenre=genre;
-    // SANTAI 1 = MP3 BENERAN
-    if(myChannel==='rapida-santai-1'){
+    // SEMUA SANTAI = MP3 BENERAN
+    let info = GENRE_MAP[myChannel];
+    if(info && info.file){
       musikIsMp3=true;
-      musikAudio=new Audio('santai1.mp3');
+      musikAudio=new Audio(info.file);
       musikAudio.loop=true; musikAudio.volume=0.6*musikVol;
       musikAudio.play().catch(e=>{});
       musikOn=true; musikMuted=false;
       document.getElementById('musikBox').style.display='block';
-      document.getElementById('musikLabel').innerText='🎵 ROOM SANTAI 1 - Dangdut (MP3)';
+      document.getElementById('musikLabel').innerText='🎵 '+info.nama+' (MP3)';
       document.getElementById('musikInfo').innerText='MP3 beneran - Musik mengecil otomatis kalau ada yang bicara';
       document.getElementById('btnMusik').innerText='⏸️';
       return;
     }
-    // ROOM LAIN = MASIH MUSIK BUATAN
+    // CADANGAN KALAU FILE TIDAK ADA = MUSIK BUATAN
     musikIsMp3=false;
     musikCtx=new (window.AudioContext||window.webkitAudioContext)();
     musikGain=musikCtx.createGain(); musikGain.gain.value=0.6*musikVol; musikGain.connect(musikCtx.destination);
